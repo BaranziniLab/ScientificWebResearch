@@ -1,0 +1,40 @@
+{
+  "name": "scientificwebresearchagent",
+  "display_name": "ScientificWebResearchAgent",
+  "description": "MCP adapter for scientific web and deep-research workflows, web search APIs, source fetching, and provenance capture beyond scholarly APIs.",
+  "version": "0.1.0",
+  "entry_point": "scientificwebresearchagent",
+  "repository": "https://github.com/BaranziniLab/ScientificWebResearchAgent",
+  "license": "Apache-2.0",
+  "tools_count": 6,
+  "env_vars": [
+    {
+      "key": "EXA_API_KEY",
+      "required": false,
+      "auto_propagate": false,
+      "description": "Optional Exa API key",
+      "secret": true
+    },
+    {
+      "key": "TAVILY_API_KEY",
+      "required": false,
+      "auto_propagate": false,
+      "description": "Optional Tavily API key",
+      "secret": true
+    },
+    {
+      "key": "SCIENTIFIC_WEB_RESEARCH_LOG_LEVEL",
+      "required": false,
+      "auto_propagate": true,
+      "default": "INFO",
+      "description": "Logging level",
+      "secret": false
+    }
+  ],
+  "skills": [
+    {
+      "name": "scientific-web-research",
+      "description": "Use ScientificWebResearchAgent for scientific web research and source discovery workflows with guarded API access."
+    }
+  ]
+}
