@@ -1,0 +1,52 @@
+{
+  "kit_spec": 1,
+  "service": "webresearch",
+  "service_title": "Exa and Tavily web search",
+  "kind": "adapter",
+  "log_level_env": "SCIENTIFIC_WEB_RESEARCH_LOG_LEVEL",
+  "instructions": "ScientificWebResearchAgent searches the web with Exa and Tavily. Use exa_search or tavily_search first; webresearch_get reaches the other read routes. Each key is sent only to its own service. Web search is not scholarly search: use LiteratureAgent for papers and cite every page you use.",
+  "targets": [
+    {
+      "name": "exa",
+      "title": "Exa",
+      "base_url": "https://api.exa.ai",
+      "credential": {
+        "env": "EXA_API_KEY",
+        "scheme": "header",
+        "header_name": "x-api-key",
+        "required": false
+      },
+      "get_routes": [],
+      "read_post_routes": [
+        "/search",
+        "/contents",
+        "/findSimilar",
+        "/answer"
+      ],
+      "examples": [
+        "/search"
+      ]
+    },
+    {
+      "name": "tavily",
+      "title": "Tavily",
+      "base_url": "https://api.tavily.com",
+      "credential": {
+        "env": "TAVILY_API_KEY",
+        "scheme": "bearer",
+        "required": false
+      },
+      "get_routes": [],
+      "read_post_routes": [
+        "/search",
+        "/extract",
+        "/map"
+      ],
+      "examples": [
+        "/search"
+      ]
+    }
+  ],
+  "id": "scientificwebresearchagent",
+  "display_name": "ScientificWebResearchAgent"
+}

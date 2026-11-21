@@ -4,16 +4,16 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scientificwebresearchagent"
-version = "0.1.0"
-description = "MCP adapter for scientific web and deep-research workflows, web search APIs, source fetching, and provenance capture beyond scholarly APIs."
+version = "0.2.0"
+description = "Search the web for scientific sources with Exa and Tavily, with typed search tools. Each key goes only to its own service."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 authors = [{name = "Baranzini Lab", email = "wanjun.gu@ucsf.edu"}]
 requires-python = ">=3.11"
 dependencies = [
-    "fastmcp>=2.11.2",
-    "httpx>=0.28.1",
-    "pydantic>=2.11.7",
+    "fastmcp>=4.0,<5",
+    "httpx>=0.28.1,<1",
+    "pydantic>=2.11.7,<3",
 ]
 
 [project.scripts]
@@ -23,6 +23,7 @@ scientificwebresearchagent = "scientificwebresearchagent.cli:main"
 packages = ["src/scientificwebresearchagent"]
 
 [tool.uv]
+# cryptography (pulled in by fastmcp) has no Intel Mac wheels from 49 on.
 constraint-dependencies = [
     "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
 ]

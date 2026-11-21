@@ -1,9 +1,5 @@
-"""Command-line entry point for ScientificWebResearchAgent."""
+"""Command line entry point for ScientificWebResearchAgent (the manifest's entry_point)."""
 
-from __future__ import annotations
+from scientificwebresearchagent.server import main
 
-from .server import main as server_main
-
-
-def main() -> None:
-    server_main()
+__all__ = ["main"]

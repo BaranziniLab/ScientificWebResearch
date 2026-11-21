@@ -1,202 +1,103 @@
-"""ScientificWebResearchAgent MCP server."""
+"""ScientificWebResearchAgent MCP server.
 
-from __future__ import annotations
+The service surface (targets, credentials, routes, instructions and any notice)
+is declared in adapter.json. The HTTP rules live in the vendored kit under
+_kit/; never edit those files here, change the kit and vendor it again.
 
-import json
+Add typed tools for this service in register_extra_tools. A typed tool that
+reaches the network uses the kit's SafeHttpClient, never httpx or requests
+directly, and no tool runs a local command: the Developer shell is the one
+command runner in Biorouter.
+"""
+
 import logging
 import os
-import shutil
-import subprocess
-from pathlib import Path
-from typing import Any, Literal
+from importlib import resources
+from typing import Literal, Optional
 
-import httpx
-from fastmcp.exceptions import ToolError
-from fastmcp.server import FastMCP
-from fastmcp.tools.tool import TextContent, ToolResult
+from fastmcp import FastMCP
 from mcp.types import ToolAnnotations
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-logger = logging.getLogger("ScientificWebResearchAgent")
+from scientificwebresearchagent import __version__
+from scientificwebresearchagent._kit.spec import AdapterSpec, load_adapter_spec
+from scientificwebresearchagent._kit.safe_http import SafeHttpClient
+from scientificwebresearchagent._kit.tools import _call, build_server, user_agent
 
-DEFAULT_API_TARGETS: dict[str, str] = {'exa': 'https://api.exa.ai', 'tavily': 'https://api.tavily.com'}
-ALLOWED_COMMANDS: set[str] = set([])
-WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
-AUTH_ENV_KEYS = ['EXA_API_KEY', 'TAVILY_API_KEY']
-ENV_KEYS = ['EXA_API_KEY', 'TAVILY_API_KEY', 'SCIENTIFIC_WEB_RESEARCH_LOG_LEVEL']
-BASE_OVERRIDE = None
-LOG_ENV = "SCIENTIFIC_WEB_RESEARCH_LOG_LEVEL"
+LOG_LEVEL_ENV = "SCIENTIFIC_WEB_RESEARCH_LOG_LEVEL"
 
 
-class RuntimeConfig(BaseModel):
-    """Runtime configuration for ScientificWebResearchAgent."""
-
-    log_level: str = Field(default_factory=lambda: os.getenv(LOG_ENV, "INFO"))
-
-
-def _result(payload: Any) -> ToolResult:
-    return ToolResult(content=[TextContent(type="text", text=json.dumps(payload, indent=2, sort_keys=True))])
+def load_spec() -> AdapterSpec:
+    text = resources.files("scientificwebresearchagent").joinpath("adapter.json").read_text(encoding="utf-8")
+    return load_adapter_spec(text)
 
 
-def _api_targets() -> dict[str, str]:
-    targets = dict(DEFAULT_API_TARGETS)
-    if BASE_OVERRIDE:
-        target, env_key = BASE_OVERRIDE
-        override = os.getenv(env_key)
-        if override:
-            targets[target] = override
-    return targets
+SEARCH_ANNOTATIONS = dict(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
 
 
-def _headers(target: str) -> dict[str, str]:
-    headers = {"Accept": "application/json", "User-Agent": "BioRouter-scientificwebresearchagent/0.1"}
-    for key in AUTH_ENV_KEYS:
-        value = os.getenv(key)
-        if not value:
-            continue
-        if key == "SEMANTIC_SCHOLAR_API_KEY" and target == "semantic_scholar":
-            headers["x-api-key"] = value
-        else:
-            headers.setdefault("Authorization", f"Bearer {value}")
-    contact = os.getenv("PUBLIC_DB_CONTACT_EMAIL") or os.getenv("PAPER_SEARCH_CONTACT_EMAIL")
-    if contact:
-        headers.setdefault("From", contact)
-    return headers
+def register_extra_tools(mcp: FastMCP, spec: AdapterSpec, client: Optional[SafeHttpClient] = None) -> None:
+    """Typed search tools. Each reaches only its own service, through the kit's client."""
 
+    http = client or SafeHttpClient(spec.targets, user_agent=user_agent(spec, __version__))
 
-def _join(base_url: str, path: str) -> str:
-    if path.startswith(("http://", "https://")):
-        return path
-    return base_url.rstrip("/") + "/" + path.lstrip("/")
+    def exa_search(
+        query: str = Field(description="What to search for. Natural language works best."),
+        num_results: int = Field(default=5, ge=1, le=25, description="How many results to return."),
+        max_characters: int = Field(default=1000, ge=0, le=10000, description="Characters of page text to return per result; 0 returns links only."),
+        include_domains: Optional[list[str]] = Field(default=None, description="Only these domains."),
+        exclude_domains: Optional[list[str]] = Field(default=None, description="Never these domains."),
+    ):
+        body: dict = {"query": query, "numResults": num_results}
+        if max_characters:
+            body["contents"] = {"text": {"maxCharacters": max_characters}}
+        if include_domains:
+            body["includeDomains"] = include_domains
+        if exclude_domains:
+            body["excludeDomains"] = exclude_domains
+        return _call(http, lambda: http.read("exa", "/search", json_body=body))
 
-
-def create_server(config: RuntimeConfig) -> FastMCP:
-    logging.basicConfig(level=getattr(logging, config.log_level.upper(), logging.INFO))
-    mcp = FastMCP("ScientificWebResearchAgent")
-
-    @mcp.tool(
-        name="get_scientificwebresearchagent_status",
-        annotations=ToolAnnotations(title="Get ScientificWebResearchAgent status", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True),
+    mcp.tool(
+        exa_search,
+        name="exa_search",
+        description="Search the web with Exa and return titles, URLs and page text. Needs EXA_API_KEY, which is sent only to api.exa.ai.",
+        annotations=ToolAnnotations(title="Exa web search", **SEARCH_ANNOTATIONS),
     )
-    def get_status() -> ToolResult:
-        """Report configuration, API targets, and local command availability."""
-        command_status = {cmd: bool(shutil.which(cmd)) for cmd in sorted(ALLOWED_COMMANDS)}
-        return _result({
-            "service": "scientific web research and source discovery",
-            "api_targets": _api_targets(),
-            "allowed_commands": sorted(ALLOWED_COMMANDS),
-            "command_available": command_status,
-            "configured_env": {key: bool(os.getenv(key)) for key in ENV_KEYS},
-            "license": "Apache-2.0",
-        })
 
-    @mcp.tool(
-        name="list_scientificwebresearchagent_api_targets",
-        annotations=ToolAnnotations(title="List ScientificWebResearchAgent API targets", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True),
+    def tavily_search(
+        query: str = Field(description="What to search for."),
+        max_results: int = Field(default=5, ge=1, le=20, description="How many results to return."),
+        search_depth: Literal["basic", "advanced"] = Field(default="basic", description="advanced is slower and uses more of the person's quota."),
+        topic: Literal["general", "news"] = Field(default="general", description="Kind of search."),
+        include_answer: bool = Field(default=False, description="Ask Tavily for a short generated answer."),
+        include_domains: Optional[list[str]] = Field(default=None, description="Only these domains."),
+        exclude_domains: Optional[list[str]] = Field(default=None, description="Never these domains."),
+    ):
+        body: dict = {"query": query, "max_results": max_results, "search_depth": search_depth, "topic": topic, "include_answer": include_answer}
+        if include_domains:
+            body["include_domains"] = include_domains
+        if exclude_domains:
+            body["exclude_domains"] = exclude_domains
+        return _call(http, lambda: http.read("tavily", "/search", json_body=body))
+
+    mcp.tool(
+        tavily_search,
+        name="tavily_search",
+        description="Search the web with Tavily and return titles, URLs and content. Needs TAVILY_API_KEY, which is sent only to api.tavily.com.",
+        annotations=ToolAnnotations(title="Tavily web search", **SEARCH_ANNOTATIONS),
     )
-    def list_api_targets() -> ToolResult:
-        """List named API targets supported by this extension."""
-        return _result({"targets": _api_targets()})
 
-    @mcp.tool(
-        name="call_scientificwebresearchagent_api",
-        annotations=ToolAnnotations(title="Call a guarded scientific web research and source discovery API endpoint", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True),
-    )
-    def call_api(
-        target: str = Field(description="Named API target from list_scientificwebresearchagent_api_targets, or 'custom' for a full URL in path."),
-        path: str = Field(description="Relative API path, or full URL when target='custom'."),
-        method: Literal["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"] = Field(default="GET"),
-        query: dict[str, Any] | None = Field(default=None, description="Query parameters."),
-        json_body: dict[str, Any] | None = Field(default=None, description="JSON body for non-GET requests."),
-        allow_mutation: bool = Field(default=False, description="Must be true for POST/PUT/PATCH/DELETE after user approval."),
-        timeout_s: float = Field(default=30.0, ge=1.0, le=120.0),
-    ) -> ToolResult:
-        """Call a public or authenticated API with write methods blocked by default."""
-        method_upper = method.upper()
-        if method_upper in WRITE_METHODS and not allow_mutation:
-            raise ToolError("Mutation-capable HTTP methods require explicit user approval and allow_mutation=true.")
-        targets = _api_targets()
-        if target == "custom":
-            if not path.startswith(("https://", "http://")):
-                raise ToolError("target='custom' requires a full URL in path.")
-            url = path
-        else:
-            if target not in targets:
-                raise ToolError(f"Unknown API target '{target}'. Call list_scientificwebresearchagent_api_targets first.")
-            url = _join(targets[target], path)
-        try:
-            with httpx.Client(timeout=timeout_s, follow_redirects=True) as client:
-                response = client.request(method_upper, url, params=query, json=json_body, headers=_headers(target))
-            ctype = response.headers.get("content-type", "")
-            if "json" in ctype.lower():
-                body: Any = response.json()
-            else:
-                text = response.text
-                body = text[:20000] + ("...(truncated)" if len(text) > 20000 else "")
-            return _result({"url": str(response.url), "status_code": response.status_code, "ok": response.is_success, "content_type": ctype, "body": body})
-        except httpx.HTTPError as exc:
-            raise ToolError(f"API request failed: {exc}") from exc
 
-    @mcp.tool(
-        name="plan_scientificwebresearchagent_command",
-        annotations=ToolAnnotations(title="Plan a guarded local command", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
-    )
-    def plan_command(
-        command: str = Field(description="Command name to evaluate."),
-        args: list[str] | None = Field(default=None, description="Arguments to evaluate."),
-    ) -> ToolResult:
-        """Explain whether a local command is allowed and what approval is needed."""
-        args = args or []
-        return _result({
-            "command": command,
-            "args": args,
-            "allowed": command in ALLOWED_COMMANDS,
-            "requires_allow_execute": True,
-            "guidance": "Run only after the user approves the exact command, working directory, inputs, and side effects. Prefer version/status checks before expensive jobs.",
-        })
-
-    @mcp.tool(
-        name="run_scientificwebresearchagent_command",
-        annotations=ToolAnnotations(title="Run a guarded local command", readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=False),
-    )
-    def run_command(
-        command: str = Field(description="Allowed command name."),
-        args: list[str] = Field(default_factory=list, description="Arguments passed without shell expansion."),
-        cwd: str | None = Field(default=None, description="Working directory."),
-        allow_execute: bool = Field(default=False, description="Must be true after explicit user approval."),
-        timeout_s: float = Field(default=60.0, ge=1.0, le=3600.0),
-    ) -> ToolResult:
-        """Run an allowlisted local command without a shell."""
-        if command not in ALLOWED_COMMANDS:
-            raise ToolError(f"Command '{command}' is not in this extension's allowlist.")
-        if not allow_execute:
-            raise ToolError("Local command execution requires explicit approval and allow_execute=true.")
-        workdir = Path(cwd).expanduser() if cwd else None
-        if workdir and not workdir.exists():
-            raise ToolError(f"Working directory does not exist: {workdir}")
-        try:
-            proc = subprocess.run([command, *args], cwd=str(workdir) if workdir else None, text=True, capture_output=True, timeout=timeout_s, check=False)
-            return _result({"command": [command, *args], "cwd": str(workdir) if workdir else None, "returncode": proc.returncode, "stdout": proc.stdout[-20000:], "stderr": proc.stderr[-20000:]})
-        except subprocess.TimeoutExpired as exc:
-            raise ToolError(f"Command timed out after {timeout_s} seconds: {exc}") from exc
-
-    @mcp.tool(
-        name="summarize_scientificwebresearchagent_resource",
-        annotations=ToolAnnotations(title="Summarize a scientific web research and source discovery payload", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True),
-    )
-    def summarize_resource(payload: dict[str, Any] = Field(description="JSON payload or exported metadata.")) -> ToolResult:
-        """Summarize a JSON payload without making network calls."""
-        keys = list(payload.keys())
-        provenance = [k for k in keys if k.lower() in {"id", "identifier", "accession", "doi", "pmid", "pmcid", "version", "created_at", "updated_at", "url", "uri", "name", "title", "status"}]
-        return _result({"service": "scientific web research and source discovery", "top_level_keys": keys, "provenance_fields_present": provenance, "preview": {k: payload[k] for k in keys[:20]}})
-
+def create_server(client: Optional[SafeHttpClient] = None) -> FastMCP:
+    spec = load_spec()
+    mcp = build_server(spec, version=__version__, client=client)
+    register_extra_tools(mcp, spec, client)
     return mcp
 
 
-def main(transport: Literal["stdio", "sse", "http"] = "stdio", log_level: str | None = None) -> None:
-    config = RuntimeConfig(log_level=log_level or os.getenv(LOG_ENV, "INFO"))
-    logger.info("Starting ScientificWebResearchAgent")
-    create_server(config).run()
+def main() -> None:
+    level = os.getenv(LOG_LEVEL_ENV, "INFO").upper() if LOG_LEVEL_ENV else "INFO"
+    logging.basicConfig(level=getattr(logging, level, logging.INFO))
+    create_server().run(transport="stdio", show_banner=False)
 
 
 if __name__ == "__main__":

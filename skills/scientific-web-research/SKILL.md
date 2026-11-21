@@ -1,26 +1,31 @@
 ---
 name: scientific-web-research
-description: Use ScientificWebResearchAgent for scientific web research and source discovery workflows, source provenance, and guarded API/tool access.
-license: Apache-2.0
-user-invocable: true
+description: "How to call ScientificWebResearchAgent's tools to search the web for scientific sources."
 ---
 
-# ScientificWebResearchAgent
+# Calling ScientificWebResearchAgent
 
-Use this skill when work needs scientific web research and source discovery rather than prompt-only reasoning.
+This skill says how to call the ScientificWebResearchAgent extension's tools. For the method itself, use the BAAM skill `scientific-research`.
 
-## Workflow
+## Tools
 
-1. Call `get_scientificwebresearchagent_status` to confirm configured environment variables, targets, and Apache-2.0 license metadata.
-2. Call `list_scientificwebresearchagent_api_targets` before using any API target name.
-3. Prefer read-only `GET`, `HEAD`, or `OPTIONS` API calls. For mutation-capable methods, require explicit user approval and pass `allow_mutation=true`.
-4. Preserve returned identifiers, URLs, timestamps, accessions, DOIs, job IDs, or status fields in the final answer.
-5. Use `summarize_scientificwebresearchagent_resource` for exported JSON payloads before drawing conclusions.
-6. Do not run local commands unless the user approves the exact command and `allow_execute=true` is supplied.
+- `webresearch_status`: shows which targets are configured, their routes and which settings are present. It never shows a value and makes no network call.
+- `webresearch_get`: reads from a target. It sends `GET`, or `POST` on routes declared as reads, and is marked read only, so Biorouter's Smart approval runs it without asking.
 
-## Guardrails
+## Targets
 
-- Treat credentials as secrets; never print API keys or tokens.
-- Distinguish API-reported facts from inference.
-- Keep wet-lab, clinical, regulatory, and compute-impacting actions as plans until the user explicitly approves them.
-- When an API result is incomplete or unauthenticated, say so clearly.
+| Target | Base URL | Credential | Reads | Writes |
+| --- | --- | --- | --- | --- |
+| `exa` | `https://api.exa.ai` | `EXA_API_KEY` (header, optional) | POST `/search`, POST `/contents`, POST `/findSimilar`, POST `/answer` | none |
+| `tavily` | `https://api.tavily.com` | `TAVILY_API_KEY` (bearer, optional) | POST `/search`, POST `/extract`, POST `/map` | none |
+
+## Rules
+
+- Call `webresearch_status` first. It shows which targets are configured and which
+  settings are missing, without showing any value.
+- Pass `path` relative to the target's base URL, for example `/search`. Put
+  query values in `query`, not in the path.
+- A full URL is accepted only on the target's own host. The extension refuses any
+  other host, so do not try to reach other services through it.
+- Never put a credential in a tool argument. The extension attaches it.
+- This extension is read only: it has no write tool.
