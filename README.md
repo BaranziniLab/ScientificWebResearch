@@ -1,11 +1,11 @@
-# ScientificWebResearchAgent
+# Scientific Web Research
 
 Search the web for scientific sources with Exa and Tavily, with typed search tools. Each key goes only to its own service.
 
-Current version: **0.2.0**
+Current version: **0.2.1**
 
 This is a Biorouter extension (a `.brxt` bundle) built on the BRXT adapter kit
-1.0.1. Install it from BAAM in Biorouter, or from a file:
+1.1.0. Install it from BAAM in Biorouter, or from a file:
 
 ```bash
 biorouter extension install dist/scientificwebresearchagent.brxt
@@ -56,6 +56,38 @@ Push a tag `vX.Y.Z` equal to the manifest version to publish a release. The rele
 workflow refuses any other tag. Do not edit `src/scientificwebresearchagent/_kit/` or `tests/kit_testing/`:
 they are vendored from the kit in the Biorouter repository
 (`scripts/brxt-adapter-kit/`, documented in `docs/extensions/brxt-adapter-kit.md`).
+
+## Provenance and credits
+
+<!-- Generated from provenance.json by the Biorouter BRXT adapter kit. Do not edit by hand: scripts/build_brxt.py refuses a section that differs (PV17). -->
+
+Made by the Baranzini Lab (Wanjun Gu, UCSF).
+
+Original work of the Baranzini Lab.
+
+### Sources
+
+| Source | Version or commit | Licence | Credit and people | Use and what |
+| --- | --- | --- | --- | --- |
+| [fastmcp](https://github.com/PrefectHQ/fastmcp) | version 4.2.3 | Apache-2.0 | Prefect | installed as a dependency: Python dependency (fastmcp\>=4.0,\<5, locked at 4.2.3): the MCP server framework the vendored adapter kit runs on |
+| [httpx](https://github.com/encode/httpx) | version 0.28.1 | BSD-3-Clause | Encode OSS Ltd | installed as a dependency: Python dependency (httpx\>=0.28.1,\<1, locked at 0.28.1): the HTTP client the vendored adapter kit sends every request with |
+| [pydantic](https://github.com/pydantic/pydantic) | version 2.13.4 | MIT | Pydantic Services Inc. and individual contributors | installed as a dependency: Python dependency (pydantic\>=2.11.7,\<3, locked at 2.13.4): the vendored adapter kit declares its tool arguments with pydantic fields |
+| [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) | version 2.3.0 | MIT | Anthropic, PBC | installed as a dependency: Python dependency: the MCP types (mcp.types) the kit's tools return and annotate; FastMCP installs it |
+
+### Data and services
+
+| Data or service | Kind | Provider | Terms | How it is used | Citation |
+| --- | --- | --- | --- | --- | --- |
+| [Exa API (api.exa.ai)](https://api.exa.ai) | service | Exa Labs, Inc. | Used with the person's own Exa account and API key, under the Terms of Service of Exa Labs, Inc., which govern access to and use of its API (https://exa.ai/assets/Exa_Labs_Terms_of_Service.pdf, read 2026-11-29) | read at run time |  |
+| [Tavily API (api.tavily.com)](https://api.tavily.com) | service | Tavily (AlphaAI Technologies Inc.) | Used with the person's own Tavily account and API key, under the Tavily Platform Terms of Service of AlphaAI Technologies Inc., doing business as Tavily (https://www.tavily.com/terms, last updated 2026-05-04, read 2026-11-29) | read at run time |  |
+
+### Contributors
+
+- Wanjun Gu, Baranzini Lab, UCSF: author
+
+The copyright lines and licences of the components above are in `NOTICE`.
+
+Curated and organized by Wanjun Gu, Baranzini Lab, UCSF.
 
 ## License
 

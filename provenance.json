@@ -1,0 +1,134 @@
+{
+  "kit_provenance": 1,
+  "copyright": "Copyright 2026 Baranzini Lab, University of California, San Francisco",
+  "source": {
+    "origin": "in-house",
+    "upstreams": [
+      {
+        "kind": "package",
+        "repo": "PrefectHQ/fastmcp",
+        "display": "fastmcp",
+        "url": "https://github.com/PrefectHQ/fastmcp",
+        "path": null,
+        "commit": null,
+        "version": "4.2.3",
+        "licence": "Apache-2.0",
+        "copyright": null,
+        "copyright_note": "licence read at v4.2.3: its Apache-2.0 text names no copyright holder and the repository has no NOTICE file; credit as its README names its maker",
+        "credit": "Prefect",
+        "people": [],
+        "use": [
+          "dependency"
+        ],
+        "what": "Python dependency (fastmcp>=4.0,<5, locked at 4.2.3): the MCP server framework the vendored adapter kit runs on",
+        "files": [],
+        "via": null,
+        "upstream_notice": false,
+        "owner": "external",
+        "taken": null
+      },
+      {
+        "kind": "package",
+        "repo": "encode/httpx",
+        "display": "httpx",
+        "url": "https://github.com/encode/httpx",
+        "path": null,
+        "commit": null,
+        "version": "0.28.1",
+        "licence": "BSD-3-Clause",
+        "copyright": "Copyright © 2019, [Encode OSS Ltd](https://www.encode.io/).",
+        "copyright_note": "licence read at 0.28.1 (LICENSE.md, whose holder name links to https://www.encode.io/)",
+        "credit": "Encode OSS Ltd",
+        "people": [],
+        "use": [
+          "dependency"
+        ],
+        "what": "Python dependency (httpx>=0.28.1,<1, locked at 0.28.1): the HTTP client the vendored adapter kit sends every request with",
+        "files": [],
+        "via": null,
+        "upstream_notice": false,
+        "owner": "external",
+        "taken": null
+      },
+      {
+        "kind": "package",
+        "repo": "pydantic/pydantic",
+        "display": "pydantic",
+        "url": "https://github.com/pydantic/pydantic",
+        "path": null,
+        "commit": null,
+        "version": "2.13.4",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2017 to present Pydantic Services Inc. and individual contributors.",
+        "copyright_note": "licence read at v2.13.4",
+        "credit": "Pydantic Services Inc. and individual contributors",
+        "people": [],
+        "use": [
+          "dependency"
+        ],
+        "what": "Python dependency (pydantic>=2.11.7,<3, locked at 2.13.4): the vendored adapter kit declares its tool arguments with pydantic fields",
+        "files": [],
+        "via": null,
+        "upstream_notice": false,
+        "owner": "external",
+        "taken": null
+      },
+      {
+        "kind": "package",
+        "repo": "modelcontextprotocol/python-sdk",
+        "display": "MCP Python SDK",
+        "name": "mcp",
+        "url": "https://github.com/modelcontextprotocol/python-sdk",
+        "path": null,
+        "commit": null,
+        "version": "2.3.0",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2024 Anthropic, PBC",
+        "copyright_note": "licence read at 2.3.0, the wheel's LICENSE (the PyPI package is mcp); its package metadata names Model Context Protocol a Series of LF Projects, LLC. as author",
+        "credit": "Anthropic, PBC",
+        "people": [],
+        "use": [
+          "dependency"
+        ],
+        "what": "Python dependency: the MCP types (mcp.types) the kit's tools return and annotate; FastMCP installs it",
+        "files": [],
+        "via": null,
+        "upstream_notice": false,
+        "owner": "external",
+        "taken": null
+      }
+    ],
+    "ideas_from": [],
+    "data_and_services": [
+      {
+        "kind": "service",
+        "name": "Exa API (api.exa.ai)",
+        "url": "https://api.exa.ai",
+        "terms": "Used with the person's own Exa account and API key, under the Terms of Service of Exa Labs, Inc., which govern access to and use of its API (https://exa.ai/assets/Exa_Labs_Terms_of_Service.pdf, read 2026-11-29)",
+        "credit": "Exa Labs, Inc.",
+        "cite": null,
+        "how": "read at run time"
+      },
+      {
+        "kind": "service",
+        "name": "Tavily API (api.tavily.com)",
+        "url": "https://api.tavily.com",
+        "terms": "Used with the person's own Tavily account and API key, under the Tavily Platform Terms of Service of AlphaAI Technologies Inc., doing business as Tavily (https://www.tavily.com/terms, last updated 2026-05-04, read 2026-11-29)",
+        "credit": "Tavily (AlphaAI Technologies Inc.)",
+        "cite": null,
+        "how": "read at run time"
+      }
+    ],
+    "references": [],
+    "refused_sources": [],
+    "changes": null,
+    "built_with": "brxt-adapter-kit 1.1.0"
+  },
+  "contributors": [
+    {
+      "name": "Wanjun Gu",
+      "affiliation": "Baranzini Lab, UCSF",
+      "role": "author"
+    }
+  ]
+}

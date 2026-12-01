@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scientificwebresearchagent"
-version = "0.2.0"
+version = "0.2.1"
 description = "Search the web for scientific sources with Exa and Tavily, with typed search tools. Each key goes only to its own service."
 readme = "README.md"
 license = {text = "Apache-2.0"}

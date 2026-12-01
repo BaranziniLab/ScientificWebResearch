@@ -3,9 +3,9 @@ name: scientific-web-research
 description: "How to call ScientificWebResearchAgent's tools to search the web for scientific sources."
 ---
 
-# Calling ScientificWebResearchAgent
+# Calling Scientific Web Research
 
-This skill says how to call the ScientificWebResearchAgent extension's tools. For the method itself, use the BAAM skill `scientific-research`.
+This skill says how to call the Scientific Web Research extension's tools. For the method itself, use the BAAM skill `scientific-research`.
 
 ## Tools
 

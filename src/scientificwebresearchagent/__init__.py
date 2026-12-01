@@ -1,3 +1,3 @@
-"""ScientificWebResearchAgent, a Biorouter extension built on the BRXT adapter kit."""
+"""Scientific Web Research, a Biorouter extension built on the BRXT adapter kit."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"

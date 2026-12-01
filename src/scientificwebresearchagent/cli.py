@@ -1,4 +1,4 @@
-"""Command line entry point for ScientificWebResearchAgent (the manifest's entry_point)."""
+"""Command line entry point for Scientific Web Research (the manifest's entry_point)."""
 
 from scientificwebresearchagent.server import main
 
