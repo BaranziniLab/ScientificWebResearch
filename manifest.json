@@ -1,8 +1,8 @@
 {
   "name": "scientificwebresearchagent",
-  "display_name": "ScientificWebResearchAgent",
+  "display_name": "Scientific Web Research",
   "description": "Search the web for scientific sources with Exa and Tavily, with typed search tools. Each key goes only to its own service.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "entry_point": "scientificwebresearchagent",
   "repository": "https://github.com/BaranziniLab/ScientificWebResearchAgent",
   "license": "Apache-2.0",
@@ -36,5 +36,10 @@
       "name": "scientific-web-research",
       "description": "How to call ScientificWebResearchAgent's tools to search the web for scientific sources."
     }
-  ]
+  ],
+  "credits": {
+    "origin": "in-house",
+    "line": "Made by the Baranzini Lab (Wanjun Gu, UCSF).",
+    "curated_by": "Curated and organized by Wanjun Gu, Baranzini Lab, UCSF."
+  }
 }
