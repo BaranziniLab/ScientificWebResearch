@@ -4,7 +4,7 @@ A Biorouter extension for scientific web search (Exa and Tavily).
 
 Search the web for scientific sources with Exa and Tavily, with typed search tools. Each key goes only to its own service.
 
-Current version: **0.2.2**
+Current version: **0.2.3**
 
 Scientific Web Research is a `.brxt` bundle built on the BRXT adapter kit 1.1.0.
 Install it from BAAM in Biorouter, or download the bundle from the
@@ -73,9 +73,9 @@ Original work of the Baranzini Lab.
 
 | Source | Version or commit | Licence | Credit and people | Use and what |
 | --- | --- | --- | --- | --- |
-| [fastmcp](https://github.com/PrefectHQ/fastmcp) | version 4.2.3 | Apache-2.0 | Prefect | installed as a dependency: Python dependency (fastmcp\>=4.0,\<5, locked at 4.2.3): the MCP server framework the vendored adapter kit runs on |
-| [httpx](https://github.com/encode/httpx) | version 0.28.1 | BSD-3-Clause | Encode OSS Ltd | installed as a dependency: Python dependency (httpx\>=0.28.1,\<1, locked at 0.28.1): the HTTP client the vendored adapter kit sends every request with |
-| [pydantic](https://github.com/pydantic/pydantic) | version 2.13.4 | MIT | Pydantic Services Inc. and individual contributors | installed as a dependency: Python dependency (pydantic\>=2.11.7,\<3, locked at 2.13.4): the vendored adapter kit declares its tool arguments with pydantic fields |
+| [FastMCP](https://github.com/PrefectHQ/fastmcp) | version 4.2.3 | Apache-2.0 | Jeremiah Lowin, Nate Nowack and Prefect | installed as a dependency: Python dependency (fastmcp\>=4.0,\<5, locked at 4.2.3): the MCP server framework the vendored adapter kit runs on |
+| [HTTPX](https://github.com/encode/httpx) | version 0.28.1 | BSD-3-Clause | Encode OSS Ltd | installed as a dependency: Python dependency (httpx\>=0.28.1,\<1, locked at 0.28.1): the HTTP client the vendored adapter kit sends every request with |
+| [Pydantic](https://github.com/pydantic/pydantic) | version 2.13.4 | MIT | Pydantic Services Inc. and individual contributors | installed as a dependency: Python dependency (pydantic\>=2.11.7,\<3, locked at 2.13.4): the vendored adapter kit declares its tool arguments with pydantic fields |
 | [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) | version 2.3.0 | MIT | Anthropic, PBC | installed as a dependency: Python dependency: the MCP types (mcp.types) the kit's tools return and annotate; FastMCP installs it |
 
 ### Data and services

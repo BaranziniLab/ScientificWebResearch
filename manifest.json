@@ -2,9 +2,9 @@
   "name": "scientificwebresearchagent",
   "display_name": "Scientific Web Research",
   "description": "Search the web for scientific sources with Exa and Tavily, with typed search tools. Each key goes only to its own service.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "entry_point": "scientificwebresearchagent",
-  "repository": "https://github.com/BaranziniLab/ScientificWebResearchAgent",
+  "repository": "https://github.com/BaranziniLab/biorouter-scientific-web-research",
   "license": "Apache-2.0",
   "tools_count": 4,
   "env_vars": [

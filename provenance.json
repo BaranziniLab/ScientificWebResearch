@@ -7,15 +7,15 @@
       {
         "kind": "package",
         "repo": "PrefectHQ/fastmcp",
-        "display": "fastmcp",
+        "display": "FastMCP",
         "url": "https://github.com/PrefectHQ/fastmcp",
         "path": null,
         "commit": null,
         "version": "4.2.3",
         "licence": "Apache-2.0",
         "copyright": null,
-        "copyright_note": "licence read at v4.2.3: its Apache-2.0 text names no copyright holder and the repository has no NOTICE file; credit as its README names its maker",
-        "credit": "Prefect",
+        "copyright_note": "licence read at v4.2.3: its Apache-2.0 text names no copyright holder and the repository has no NOTICE file; credit the authors named in its pyproject.toml and the maker named in its README",
+        "credit": "Jeremiah Lowin, Nate Nowack and Prefect",
         "people": [],
         "use": [
           "dependency"
@@ -30,7 +30,7 @@
       {
         "kind": "package",
         "repo": "encode/httpx",
-        "display": "httpx",
+        "display": "HTTPX",
         "url": "https://github.com/encode/httpx",
         "path": null,
         "commit": null,
@@ -53,7 +53,7 @@
       {
         "kind": "package",
         "repo": "pydantic/pydantic",
-        "display": "pydantic",
+        "display": "Pydantic",
         "url": "https://github.com/pydantic/pydantic",
         "path": null,
         "commit": null,
