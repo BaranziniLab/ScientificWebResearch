@@ -1,14 +1,18 @@
 # Scientific Web Research
 
+A Biorouter extension for scientific web search (Exa and Tavily).
+
 Search the web for scientific sources with Exa and Tavily, with typed search tools. Each key goes only to its own service.
 
-Current version: **0.2.1**
+Current version: **0.2.2**
 
-This is a Biorouter extension (a `.brxt` bundle) built on the BRXT adapter kit
-1.1.0. Install it from BAAM in Biorouter, or from a file:
+Scientific Web Research is a `.brxt` bundle built on the BRXT adapter kit 1.1.0.
+Install it from BAAM in Biorouter, or download the bundle from the
+[releases of biorouter-scientific-web-research](https://github.com/BaranziniLab/biorouter-scientific-web-research/releases)
+and install it from the file:
 
 ```bash
-biorouter extension install dist/scientificwebresearchagent.brxt
+biorouter extension install scientificwebresearchagent.brxt
 ```
 
 ## Tools
